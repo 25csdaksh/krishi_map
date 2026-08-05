@@ -1,0 +1,277 @@
+/* Card Empty State */
+.card-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  min-height: 220px;
+  background: #17382c; /* 30% Surface */
+  border: 1px dashed rgba(94, 111, 69, 0.4);
+  border-radius: 28px;
+  width: 100%;
+}
+
+.empty-icon-wrapper {
+  background: rgba(52, 211, 153, 0.12);
+  padding: 1.25rem;
+  border-radius: 50%;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon {
+  color: #34d399; /* 10% Accent Emerald */
+}
+
+.empty-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #a3b899;
+  font-size: 1.05rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* District Info Card - 30% Secondary Surface (#17382c) */
+.district-info-card {
+  display: flex;
+  flex-direction: column;
+  background: #17382c !important; /* 30% Surface */
+  color: #eae3c9 !important;
+  border-radius: 28px;
+  border: 1px solid rgba(94, 111, 69, 0.35);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4) !important;
+  width: 100%;
+  max-width: 1100px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  padding: 0 !important;
+}
+
+/* Fade In Animation */
+.fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Card Header */
+.card-header {
+  padding: 2rem 2.5rem 1.5rem 2.5rem;
+  border-bottom: 1px solid rgba(94, 111, 69, 0.3);
+  background: linear-gradient(135deg, #1c4436 0%, #17382c 100%);
+}
+
+.header-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #102820;
+  background: #34d399; /* 10% Accent Emerald Badge */
+  padding: 0.25rem 0.75rem;
+  border-radius: 100px;
+  margin-bottom: 0.65rem;
+}
+
+.district-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin: 0 0 0.4rem 0;
+  color: #f5e6c8; /* 10% Warm Cream Accent */
+  letter-spacing: -0.02em;
+}
+
+.region-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  color: #a3b899;
+  font-weight: 600;
+}
+
+/* Multi-column grid body layout */
+.card-body-scroll {
+  padding: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+  overflow: visible;
+  max-height: none;
+}
+
+/* Card Sections */
+.card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f5e6c8; /* 10% Warm Cream Accent */
+  margin: 0 0 0.25rem 0;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-left: 4px solid #34d399; /* 10% Emerald Accent strip */
+  padding-left: 0.65rem;
+}
+
+/* Detail items list */
+.grid-details,
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Celadon Green Boxes (#8fbc8f) for Detail Items */
+.detail-item,
+.detail-item-horizontal {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 0.9rem 1.1rem;
+  background: #8fbc8f !important; /* Celadon Green Surface */
+  border: 1px solid rgba(16, 40, 32, 0.15) !important;
+  border-radius: 14px;
+  width: 100%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.detail-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  background: rgba(16, 40, 32, 0.12) !important;
+  color: #102820 !important;
+}
+
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.detail-label {
+  font-size: 0.72rem;
+  font-weight: 750;
+  color: rgba(16, 40, 32, 0.75) !important; /* Dark Label for High Contrast */
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.detail-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #102820 !important; /* Dark Value for High Contrast */
+  line-height: 1.4;
+}
+
+/* NPK Container */
+.npk-container {
+  background: rgba(16, 40, 32, 0.4);
+  border: 1px solid rgba(94, 111, 69, 0.3);
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  margin-top: 0.25rem;
+}
+
+.npk-title {
+  font-size: 0.8rem;
+  font-weight: 750;
+  color: #f5e6c8;
+  text-transform: uppercase;
+  margin: 0 0 0.75rem 0;
+  letter-spacing: 0.02em;
+}
+
+.npk-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.npk-bar-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.npk-label {
+  color: #eae3c9;
+  font-weight: 550;
+}
+
+.npk-value {
+  font-weight: 800;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.npk-value.low,
+.npk-value.very-low {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.npk-value.medium {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde047;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.npk-value.high {
+  background: rgba(52, 211, 153, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+/* Scheme Accent */
+.scheme-section {
+  grid-column: 1 / -1;
+  border-top: 1px solid rgba(94, 111, 69, 0.3);
+  padding-top: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.scheme-highlight {
+  color: #102820;
+  font-weight: 800;
+}
+
+@media (max-width: 768px) {
+  .card-body-scroll {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+  .card-header {
+    padding: 1.5rem;
+  }
+}

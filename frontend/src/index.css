@@ -5,9 +5,14 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: dark;
-  color: #eae3c9; /* 10% Accent Cream text */
-  background-color: #102820; /* 60% Dominant Deep Forest Canvas */
+  --bg-egg-white: #FAF9F6;
+  --bg-cream-white: #F4EEE5;
+  --text-dark-brown: #3D2314;
+  --text-egg-white: #FAF9F6;
+
+  color-scheme: dark light;
+  color: #eae3c9;
+  background-color: var(--bg-egg-white, #FAF9F6);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -21,9 +26,30 @@ html, body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
-  background-color: #102820; /* 60% Canvas */
+  background-color: #0d231b;
+  scroll-behavior: smooth;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d231b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #17382c;
+  border: 2px solid #0d231b;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #34d399;
 }

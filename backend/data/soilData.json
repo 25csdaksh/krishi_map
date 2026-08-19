@@ -1,0 +1,247 @@
+[
+  {
+    "region": "North Gujarat",
+    "district": "Ahmedabad",
+    "taluka": "Dholka",
+    "soilType": "Alluvial & Medium Black Soil",
+    "phRange": "7.2 - 8.1",
+    "nitrogen": "Medium (140-180 kg/ha)",
+    "phosphorus": "Low (20-35 kg/ha)",
+    "potassium": "High (220-300 kg/ha)",
+    "recommendedCrops": ["Paddy", "Wheat", "Cotton", "Castor", "Cumin"],
+    "fertilizerAdvice": [
+      "Apply Basal dose of DAP (50 kg/acre) during sowing.",
+      "Top dress Urea (35 kg/acre) in two split doses at 25 and 45 days after sowing.",
+      "Add Zinc Sulphate (10 kg/acre) to correct micronutrient deficiency."
+    ],
+    "irrigationAdvice": [
+      "Adopt Drip Irrigation for Cotton and Castor to save up to 40% water.",
+      "Critical irrigation stages for Paddy: Tillering and Panicle Initiation."
+    ],
+    "generalAdvice": [
+      "Incorporate Farm Yard Manure (FYM) @ 5 tonnes/hectare to improve soil organic carbon.",
+      "Maintain proper field drainage to prevent salt accumulation."
+    ],
+    "pestRiskAdvice": [
+      "Watch out for Pink Bollworm in Cotton during flowering.",
+      "Monitor Stem Borer infestation in Paddy during humid weather."
+    ]
+  },
+  {
+    "region": "North Gujarat",
+    "district": "Mehsana",
+    "taluka": "Kadi",
+    "soilType": "Sandy Loam & Goradu Soil",
+    "phRange": "7.5 - 8.3",
+    "nitrogen": "Low (100-140 kg/ha)",
+    "phosphorus": "Medium (35-50 kg/ha)",
+    "potassium": "Medium (150-200 kg/ha)",
+    "recommendedCrops": ["Mustard", "Cumin", "Wheat", "Tobacco", "Fodder Sorghum"],
+    "fertilizerAdvice": [
+      "Apply Nitrogen split doses due to sandy soil leaching risks.",
+      "Use Single Super Phosphate (SSP) @ 100 kg/acre to provide Sulphur for Mustard."
+    ],
+    "irrigationAdvice": [
+      "Frequent light irrigations recommended due to low water holding capacity.",
+      "Use Sprinkler system for Cumin and Mustard."
+    ],
+    "generalAdvice": [
+      "Apply Organic Compost / Vermicompost to increase soil water retention."
+    ],
+    "pestRiskAdvice": [
+      "Monitor Aphid attacks in Mustard during cold spells."
+    ]
+  },
+  {
+    "region": "North Gujarat",
+    "district": "Banaskantha",
+    "taluka": "Palanpur",
+    "soilType": "Light Sandy & Desert Soil",
+    "phRange": "7.8 - 8.5",
+    "nitrogen": "Low (90-130 kg/ha)",
+    "phosphorus": "Low (15-30 kg/ha)",
+    "potassium": "Medium (140-190 kg/ha)",
+    "recommendedCrops": ["Potato", "Groundnut", "Pomegranate", "Castor", "Pearl Millet (Bajra)"],
+    "fertilizerAdvice": [
+      "Apply Potash (MOP) @ 40 kg/acre for Potato tuber development.",
+      "Micronutrient spray of FeSO4 (Ferrous Sulphate) 0.5% for chlorosis control."
+    ],
+    "irrigationAdvice": [
+      "Drip irrigation compulsory for high-value tuber and horticulture crops."
+    ],
+    "generalAdvice": [
+      "Mulching with organic straw recommended to conserve soil moisture."
+    ],
+    "pestRiskAdvice": [
+      "Watch for White Grub in Groundnut during early Kharif."
+    ]
+  },
+  {
+    "region": "Central Gujarat",
+    "district": "Vadodara",
+    "taluka": "Dabhoi",
+    "soilType": "Deep Black Cotton Soil",
+    "phRange": "7.0 - 7.8",
+    "nitrogen": "Medium (150-190 kg/ha)",
+    "phosphorus": "Medium (30-45 kg/ha)",
+    "potassium": "High (250-320 kg/ha)",
+    "recommendedCrops": ["Cotton", "Paddy", "Sugarcane", "Banana", "Tur (Pigeon Pea)"],
+    "fertilizerAdvice": [
+      "Basal application of NPK 10:26:26 @ 75 kg/acre.",
+      "For Sugarcane, apply split Urea applications along with Neem Cake."
+    ],
+    "irrigationAdvice": [
+      "Alternate furrow irrigation method for water logging prevention in heavy black soil."
+    ],
+    "generalAdvice": [
+      "Deep plowing during summer to expose soil-borne pathogens and weeds."
+    ],
+    "pestRiskAdvice": [
+      "Prevent Sigatoka Leaf Spot in Banana using copper fungicide sprays."
+    ]
+  },
+  {
+    "region": "Central Gujarat",
+    "district": "Anand",
+    "taluka": "Petlad",
+    "soilType": "Goradu (Sandy Clay Loam)",
+    "phRange": "6.8 - 7.5",
+    "nitrogen": "High (180-220 kg/ha)",
+    "phosphorus": "High (50-70 kg/ha)",
+    "potassium": "High (200-260 kg/ha)",
+    "recommendedCrops": ["Tobacco", "Banana", "Paddy", "Vegetables", "Maize"],
+    "fertilizerAdvice": [
+      "Balanced NPK application. Avoid excess Nitrogen in Tobacco to maintain leaf quality."
+    ],
+    "irrigationAdvice": [
+      "Micro-sprinkler & Drip irrigation for commercial vegetable farming."
+    ],
+    "generalAdvice": [
+      "Crop rotation with legumes (Green Gram / Black Gram) to enrich natural Nitrogen."
+    ],
+    "pestRiskAdvice": [
+      "Check Fruit & Shoot Borer in Vegetable crops."
+    ]
+  },
+  {
+    "region": "South Gujarat",
+    "district": "Surat",
+    "taluka": "Olpad",
+    "soilType": "Heavy Black & Coastal Alluvial Soil",
+    "phRange": "7.4 - 8.2",
+    "nitrogen": "Medium (160-200 kg/ha)",
+    "phosphorus": "Medium (35-50 kg/ha)",
+    "potassium": "High (230-310 kg/ha)",
+    "recommendedCrops": ["Sugarcane", "Paddy", "Banana", "Mango", "Papaya"],
+    "fertilizerAdvice": [
+      "Apply Gypsum @ 500 kg/ha in saline coastal pockets to reclaim soil structure.",
+      "Pressmud incorporation for Sugarcane fields."
+    ],
+    "irrigationAdvice": [
+      "Drip fertigation recommended for Sugarcane and Banana to double nutrient efficiency."
+    ],
+    "generalAdvice": [
+      "Ensure subsurface drainage channels to avoid salinity build-up."
+    ],
+    "pestRiskAdvice": [
+      "Woolly Aphid in Sugarcane and Mealybug in Papaya."
+    ]
+  },
+  {
+    "region": "South Gujarat",
+    "district": "Navsari",
+    "taluka": "Gandevi",
+    "soilType": "Deep Black Clayey Soil",
+    "phRange": "6.5 - 7.4",
+    "nitrogen": "High (190-240 kg/ha)",
+    "phosphorus": "Medium (40-60 kg/ha)",
+    "potassium": "High (250-330 kg/ha)",
+    "recommendedCrops": ["Chiku (Sapodilla)", "Mango", "Paddy", "Sugarcane", "Turmeric"],
+    "fertilizerAdvice": [
+      "Apply Organic Manure + Biofertilizers (Azotobacter & PSB) for horticulture crops.",
+      "Micronutrient foliar spray (Boron & Zinc) during fruit set in Mango & Chiku."
+    ],
+    "irrigationAdvice": [
+      "Ring basin irrigation or Drip system around fruit tree drip line."
+    ],
+    "generalAdvice": [
+      "Intercropping with pulses or green manure (Dhaincha) in orchard spaces."
+    ],
+    "pestRiskAdvice": [
+      "Fruit fly monitoring using Pheromone traps in Mango orchards."
+    ]
+  },
+  {
+    "region": "Saurashtra",
+    "district": "Rajkot",
+    "taluka": "Kotda Sangani",
+    "soilType": "Medium Black Basaltic Soil",
+    "phRange": "7.2 - 8.0",
+    "nitrogen": "Medium (130-170 kg/ha)",
+    "phosphorus": "Low (20-35 kg/ha)",
+    "potassium": "High (210-280 kg/ha)",
+    "recommendedCrops": ["Groundnut", "Cotton", "Cumin", "Wheat", "Sesame"],
+    "fertilizerAdvice": [
+      "Apply Single Super Phosphate (SSP) @ 125 kg/acre for Groundnut to supply Calcium & Sulphur.",
+      "Gypsum application @ 200 kg/acre at 35 days (pegging stage) of Groundnut."
+    ],
+    "irrigationAdvice": [
+      "Critical irrigation at flowering and pod formation stage for Groundnut.",
+      "Drip system with fertigation for Bt Cotton."
+    ],
+    "generalAdvice": [
+      "Adopt broad bed furrow (BBF) method for Groundnut to improve aeration."
+    ],
+    "pestRiskAdvice": [
+      "Spodoptera (Tobacco Caterpillar) & Tikka leaf spot in Groundnut."
+    ]
+  },
+  {
+    "region": "Saurashtra",
+    "district": "Junagadh",
+    "taluka": "Visavadar",
+    "soilType": "Medium Black & Calcareous Soil",
+    "phRange": "7.4 - 8.3",
+    "nitrogen": "Medium (140-180 kg/ha)",
+    "phosphorus": "Low (18-32 kg/ha)",
+    "potassium": "High (220-290 kg/ha)",
+    "recommendedCrops": ["Kesar Mango", "Groundnut", "Wheat", "Cumin", "Garlic"],
+    "fertilizerAdvice": [
+      "Apply Iron Chelates (Fe-EDTA) @ 5g/litre for chlorosis in calcareous soils.",
+      "DAP + Potassium Schoenite for Garlic and Cumin crops."
+    ],
+    "irrigationAdvice": [
+      "Micro-drip irrigation for Kesar Mango orchards in Gir region."
+    ],
+    "generalAdvice": [
+      "Soil mulch or plastic mulch for Garlic to conserve soil moisture."
+    ],
+    "pestRiskAdvice": [
+      "Thrips and Powdery Mildew in Cumin & Mango inflorescence."
+    ]
+  },
+  {
+    "region": "Kachchh",
+    "district": "Kachchh",
+    "taluka": "Bhuj",
+    "soilType": "Arid Sandy & Saline Soil",
+    "phRange": "7.8 - 8.6",
+    "nitrogen": "Low (80-120 kg/ha)",
+    "phosphorus": "Low (15-28 kg/ha)",
+    "potassium": "Medium (160-220 kg/ha)",
+    "recommendedCrops": ["Date Palm", "Dragon Fruit", "Castor", "Cotton", "Cluster Bean (Guar)"],
+    "fertilizerAdvice": [
+      "Apply Organic compost @ 10 tonnes/ha to combat soil salinity.",
+      "Use Water Soluble Fertilizers (19:19:19, 0:52:34) via drip fertigation."
+    ],
+    "irrigationAdvice": [
+      "Strict Drip Irrigation with automation to optimize desert water resources."
+    ],
+    "generalAdvice": [
+      "Establish windbreaks along field borders to prevent desert soil erosion."
+    ],
+    "pestRiskAdvice": [
+      "Scale insects in Date Palm and Termite control in Castor."
+    ]
+  }
+]

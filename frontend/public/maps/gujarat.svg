@@ -1,12 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
   <style>
     .district-path {
-      fill: #2d3748;
-      stroke: #4a5568;
+      stroke: rgba(255, 255, 255, 0.4);
       stroke-width: 1.5;
       cursor: pointer;
-      transition: fill 0.2s ease, stroke 0.2s ease;
+      transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.25s ease;
     }
+    path[id="Valsad"], path[data-name="Valsad"] { fill: #5d4037; }
+    path[id="Amreli"], path[data-name="Amreli"] { fill: #5d4037; }
+    path[id="Dang"], path[data-name="Dang"] { fill: #2d6a4f; }
+    path[id="Vadodara"], path[data-name="Vadodara"] { fill: #5d4037; }
+    path[id="Bharuch"], path[data-name="Bharuch"] { fill: #5d4037; }
+    path[id="Porbandar"], path[data-name="Porbandar"] { fill: #5d4037; }
+    path[id="Narmada"], path[data-name="Narmada"] { fill: #2d6a4f; }
+    path[id="Surat"], path[data-name="Surat"] { fill: #5d4037; }
+    path[id="Tapi"], path[data-name="Tapi"] { fill: #5d4037; }
+    path[id="Botad"], path[data-name="Botad"] { fill: #5d4037; }
+    path[id="Chhota_Udaipur"], path[data-name="Chhota Udaipur"] { fill: #e76f51; }
+    path[id="Gir_Somnath"], path[data-name="Gir Somnath"] { fill: #5d4037; }
+    path[id="Rajkot"], path[data-name="Rajkot"] { fill: #5d4037; }
+    path[id="Bhavnagar"], path[data-name="Bhavnagar"] { fill: #5d4037; }
+    path[id="Junagadh"], path[data-name="Junagadh"] { fill: #5d4037; }
+    path[id="Jamnagar"], path[data-name="Jamnagar"] { fill: #5d4037; }
+    path[id="Devbhumi_Dwarka"], path[data-name="Devbhumi Dwarka"] { fill: #e9c46a; }
+    path[id="Navsari"], path[data-name="Navsari"] { fill: #5d4037; }
+    path[id="Patan"], path[data-name="Patan"] { fill: #e9c46a; }
+    path[id="Ahmedabad"], path[data-name="Ahmedabad"] { fill: #d4a373; }
+    path[id="Anand"], path[data-name="Anand"] { fill: #d4a373; }
+    path[id="Aravalli"], path[data-name="Aravalli"] { fill: #e76f51; }
+    path[id="Banaskantha"], path[data-name="Banaskantha"] { fill: #e9c46a; }
+    path[id="Dahod"], path[data-name="Dahod"] { fill: #e76f51; }
+    path[id="Gandhinagar"], path[data-name="Gandhinagar"] { fill: #d4a373; }
+    path[id="Kheda"], path[data-name="Kheda"] { fill: #d4a373; }
+    path[id="Kutch"], path[data-name="Kutch"] { fill: #e9c46a; }
+    path[id="Mahisagar"], path[data-name="Mahisagar"] { fill: #e76f51; }
+    path[id="Mehsana"], path[data-name="Mehsana"] { fill: #d4a373; }
+    path[id="Morbi"], path[data-name="Morbi"] { fill: #5d4037; }
+    path[id="Panchmahal"], path[data-name="Panchmahal"] { fill: #d4a373; }
+    path[id="Sabarkantha"], path[data-name="Sabarkantha"] { fill: #d4a373; }
+    path[id="Surendranagar"], path[data-name="Surendranagar"] { fill: #5d4037; }
   </style>
   <g id="districts">
   <path id="Valsad" data-name="Valsad" class="district-path" d="M577.05,488.05 L579.93,489.89 585.43,489.81 588.73,491.53 590.29,488.58 593.08,489.74 592.75,490.67 595.28,490.30 595.54,492.43 598.80,493.78 596.68,496.32 597.15,497.63 601.67,499.01 600.87,501.93 601.67,504.96 606.45,505.64 610.64,504.33 614.54,505.90 618.13,504.70 622.66,507.24 639.37,502.19 640.68,501.78 642.08,505.60 646.95,506.87 647.07,511.32 649.06,512.22 646.44,514.02 646.23,516.64 642.08,521.39 640.81,526.06 636.24,528.64 636.88,530.78 639.20,529.17 640.01,531.94 641.70,541.07 640.05,542.08 640.47,550.27 637.30,550.90 636.66,548.77 634.68,550.61 633.28,549.93 633.70,548.62 632.18,550.16 627.23,549.03 625.41,550.31 624.94,555.73 622.11,557.12 621.56,558.80 618.81,558.72 618.89,556.85 617.20,559.06 614.66,558.16 614.87,554.12 616.69,554.31 618.05,551.69 615.09,550.38 613.56,550.94 612.46,549.18 611.19,550.27 608.49,549.45 609.50,552.66 606.92,553.67 606.54,555.51 602.44,553.11 601.76,555.09 600.74,554.76 600.19,550.79 598.97,550.08 600.24,547.46 601.42,546.49 604.51,546.98 604.51,545.67 609.54,541.74 609.88,540.32 611.28,541.03 612.29,540.09 612.21,537.74 610.52,536.88 604.89,538.48 606.07,534.63 604.34,531.97 602.18,536.20 598.25,535.98 597.36,539.79 595.28,539.53 595.37,537.81 594.31,537.40 594.61,539.79 591.35,539.94 590.25,542.15 585.72,539.38 583.52,541.70 585.13,544.32 588.73,546.27 589.28,549.11 582.08,546.98 580.98,547.84 577.51,547.31 577.77,549.26 575.27,549.07 574.38,550.49 575.06,551.43 572.69,551.88 573.62,556.67 571.55,555.24 569.22,556.29 570.19,558.76 568.04,557.75 563.85,558.24 565.20,549.45 564.10,545.22 565.54,543.16 566.01,539.34 567.83,538.45 568.33,534.63 574.93,530.55 581.11,530.63 581.79,529.80 580.22,527.78 582.51,526.77 581.75,525.13 577.35,525.39 579.33,522.40 581.66,522.55 580.65,520.49 577.13,519.89 580.39,515.96 580.26,512.71 582.59,507.66 577.01,492.02 577.05,488.05 Z M590.21,539.12 L591.52,536.20 589.11,535.15 588.09,537.17 590.21,539.12 Z" />

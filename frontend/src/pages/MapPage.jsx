@@ -1,90 +1,49 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useLayoutEffect } from 'react';
 import axiosInstance from '../api/axiosInstance';
 import DistrictInfoCard from '../components/DistrictInfoCard';
+import MapTooltip from '../components/MapTooltip';
+import Header from '../components/Header';
+import SoilAdvisoryModal from '../components/SoilAdvisoryModal';
+import IntegrationGuideModal from '../components/IntegrationGuideModal';
+import { LEGEND_ITEMS, getSoilColor, getDistrictColorByName, lightenColor } from '../utils/districtData';
+import { ZoomIn, ZoomOut, RotateCcw, Filter, Sparkles } from 'lucide-react';
+import staticDistricts from '../../public/data/districts.json';
 import './MapPage.css';
-
-// Helper to determine default soil color based on soil type
-const getSoilColor = (soilType) => {
-  if (!soilType) return '#4a5568';
-  const type = soilType.toLowerCase();
-  
-  if (type.includes('black') || type.includes('clayey')) {
-    return '#4a3728'; // Dark Brownish Black Soil
-  }
-  if (type.includes('alluvial') || type.includes('goradu')) {
-    return '#cca46a'; // Alluvial Golden Sandy Clay
-  }
-  if (type.includes('sandy') || type.includes('desert') || type.includes('saline')) {
-    return '#ebd18a'; // Desert Sandy Yellow
-  }
-  if (type.includes('red') || type.includes('lateritic') || type.includes('gravelly')) {
-    return '#bd5446'; // Red Terracotta
-  }
-  if (type.includes('forest')) {
-    return '#2b633a'; // Forest Green
-  }
-  return '#10b981'; // Default Agriculture Green
-};
-
-// Helper to lighten hex color for hover effect
-const lightenColor = (hex, percent) => {
-  const num = parseInt(hex.replace("#", ""), 16),
-    amt = Math.round(2.55 * percent),
-    R = (num >> 16) + amt,
-    G = (num >> 8 & 0x00ff) + amt,
-    B = (num & 0x0000ff) + amt;
-  return (
-    "#" +
-    (
-      0x1000000 +
-      (R < 255 ? (R < 0 ? 0 : R) : 255) * 0x10000 +
-      (G < 255 ? (G < 0 ? 0 : G) : 255) * 0x100 +
-      (B < 255 ? (B < 0 ? 0 : B) : 255)
-    )
-      .toString(16)
-      .slice(1)
-  );
-};
-
-// Map Legend Categories list
-const legendItems = [
-  { color: '#4a3728', labelEn: 'Black Soil', labelGu: 'કાળી જમીન' },
-  { color: '#cca46a', labelEn: 'Alluvial Soil', labelGu: 'કાંપની જમીન' },
-  { color: '#ebd18a', labelEn: 'Sandy Soil', labelGu: 'રેતાળ જમીન' },
-  { color: '#bd5446', labelEn: 'Red Soil', labelGu: 'લાલ જમીન' },
-  { color: '#2b633a', labelEn: 'Forest Soil', labelGu: 'જંગલ જમીન' },
-];
 
 function MapPage() {
   const [svgContent, setSvgContent] = useState('');
-  const [districts, setDistricts] = useState([]);
+  const [districts, setDistricts] = useState(staticDistricts || []);
   const [selectedDistrict, setSelectedDistrict] = useState(null);
+  const [hoveredDistrict, setHoveredDistrict] = useState(null);
+  const [tooltipPos, setTooltipPos] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Modal State
+  const [isSoilAdvisoryOpen, setIsSoilAdvisoryOpen] = useState(false);
+  const [isIntegrationGuideOpen, setIsIntegrationGuideOpen] = useState(false);
+
+  // Filters & Controls state
+  const [activeRegion, setActiveRegion] = useState('All');
+  const [selectedSoilFilter, setSelectedSoilFilter] = useState(null);
+  const [zoomLevel, setZoomLevel] = useState(1);
+
   const mapContainerRef = useRef(null);
   const cardRef = useRef(null);
 
-  // Load districts database and SVG map on mount
+  // Load districts database (try API first, keep static fallback)
   useEffect(() => {
     const timestamp = Date.now();
 
-    // 1. Try Express Backend API first
     axiosInstance.get('/districts')
       .then((res) => {
-        if (res.data && res.data.success && Array.isArray(res.data.data)) {
+        if (res.data && res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
           setDistricts(res.data.data);
-        } else {
-          throw new Error('Invalid backend response');
         }
       })
       .catch(() => {
-        // Fallback static JSON loader
-        fetch(`/data/districts.json?t=${timestamp}`)
-          .then((res) => res.json())
-          .then((data) => setDistricts(data))
-          .catch((err) => console.error('Districts load error:', err));
+        // Static fallback already initialized in useState
       });
 
-    // 2. Load SVG Map
     fetch(`/maps/gujarat.svg?t=${timestamp}`)
       .then((res) => res.text())
       .then((svgText) => {
@@ -97,8 +56,8 @@ function MapPage() {
       });
   }, []);
 
-  // Unified Effect: Color districts by soil type and sync active selection
-  useEffect(() => {
+  // Synchronously color districts by soil type whenever SVG content or filters update
+  useLayoutEffect(() => {
     if (!mapContainerRef.current || districts.length === 0) return;
 
     const paths = mapContainerRef.current.querySelectorAll('.district-path');
@@ -109,38 +68,57 @@ function MapPage() {
 
         const isSelected = selectedDistrict && selectedDistrict.name && selectedDistrict.name.toLowerCase() === districtName.toLowerCase();
 
-        const foundDistrict = districts.find(
-          (d) => {
-            if (!d) return false;
-            if (typeof d === 'string') {
-              return d.toLowerCase() === districtName.toLowerCase();
-            }
-            return d.name && d.name.toLowerCase() === districtName.toLowerCase();
-          }
-        );
+        const foundDistrict = districts.find((d) => {
+          if (!d) return false;
+          const name = typeof d === 'string' ? d : d.name;
+          return name && name.toLowerCase() === districtName.toLowerCase();
+        });
 
-        if (foundDistrict) {
-          const soilTypeStr = typeof foundDistrict === 'string' ? '' : foundDistrict.soilType;
-          const defaultColor = getSoilColor(soilTypeStr);
-          path.setAttribute('data-default-fill', defaultColor);
+        const soilTypeStr = (foundDistrict && typeof foundDistrict !== 'string') ? (foundDistrict.soilType || '') : '';
+        const regionStr = (foundDistrict && typeof foundDistrict !== 'string') ? (foundDistrict.region || '') : '';
+        const defaultColor = getDistrictColorByName(districtName, regionStr, soilTypeStr);
+        path.setAttribute('data-default-fill', defaultColor);
 
-          if (isSelected) {
-            path.classList.add('active-district');
-            path.style.fill = defaultColor; // Retain soil color
-            path.style.stroke = '#ffffff';
-            path.style.strokeWidth = '3px';
-          } else {
-            path.classList.remove('active-district');
-            path.style.fill = defaultColor;
-            path.style.stroke = '';
-            path.style.strokeWidth = '';
-          }
+        // Soil Filter matching
+        let isSoilMatch = true;
+        if (selectedSoilFilter) {
+          isSoilMatch = soilTypeStr.toLowerCase().includes(selectedSoilFilter.key.toLowerCase());
+        }
+
+        // Region Filter matching
+        let isRegionMatch = true;
+        if (activeRegion !== 'All') {
+          isRegionMatch = regionStr.toLowerCase().includes(activeRegion.toLowerCase());
+        }
+
+        const isDimmed = !isSoilMatch || !isRegionMatch;
+
+        if (isSelected) {
+          path.classList.add('active-district');
+          path.classList.remove('dimmed-district');
+          path.style.fill = defaultColor;
+          path.style.stroke = '#ffffff';
+          path.style.strokeWidth = '3px';
+          path.style.opacity = '1';
+        } else if (isDimmed) {
+          path.classList.remove('active-district');
+          path.classList.add('dimmed-district');
+          path.style.fill = defaultColor;
+          path.style.stroke = 'rgba(255,255,255,0.08)';
+          path.style.strokeWidth = '1px';
+          path.style.opacity = '0.22';
+        } else {
+          path.classList.remove('active-district', 'dimmed-district');
+          path.style.fill = defaultColor;
+          path.style.stroke = 'rgba(255,255,255,0.25)';
+          path.style.strokeWidth = '1.5px';
+          path.style.opacity = '1';
         }
       } catch (err) {
         console.error('Path styling error:', err);
       }
     });
-  }, [selectedDistrict, svgContent, districts]);
+  }, [selectedDistrict, svgContent, districts, activeRegion, selectedSoilFilter, loading]);
 
   // Click Handler
   const handleMapClick = (event) => {
@@ -150,68 +128,52 @@ function MapPage() {
     const districtName = (path.getAttribute('data-name') || path.id || '').replace(/_/g, ' ').trim();
     if (!districtName) return;
 
-    const foundDistrict = districts.find(
-      (d) => {
-        if (!d) return false;
-        if (typeof d === 'string') {
-          return d.toLowerCase() === districtName.toLowerCase();
-        }
-        return d.name && d.name.toLowerCase() === districtName.toLowerCase();
-      }
-    );
+    const foundDistrict = districts.find((d) => {
+      if (!d) return false;
+      const name = typeof d === 'string' ? d : d.name;
+      return name && name.toLowerCase() === districtName.toLowerCase();
+    });
 
     if (foundDistrict) {
       if (typeof foundDistrict === 'string') {
-        setSelectedDistrict({
-          name: foundDistrict,
-          region: 'Not Available',
-          soilType: 'Not Available',
-          soilPh: 'Not Available',
-          nitrogen: 'Not Available',
-          phosphorus: 'Not Available',
-          potassium: 'Not Available',
-          mainCrops: 'Not Available',
-          rainfall: 'Not Available',
-          temperature: 'Not Available',
-          humidity: 'Not Available',
-          irrigation: 'Not Available',
-          recommendedFertilizer: 'Not Available',
-          governmentScheme: 'Not Available'
-        });
+        setSelectedDistrict({ name: foundDistrict });
       } else {
         setSelectedDistrict(foundDistrict);
       }
 
-      // Smooth scroll to card
       setTimeout(() => {
         cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
     }
   };
 
-  // MouseOver Handler
-  const handleMapMouseOver = (event) => {
+  // MouseMove & Over Handler for floating tooltip
+  const handleMapMouseMove = (event) => {
     const path = event.target.closest('.district-path');
-    if (!path) return;
+    if (!path) {
+      setHoveredDistrict(null);
+      return;
+    }
 
     const districtName = (path.getAttribute('data-name') || path.id || '').replace(/_/g, ' ').trim();
     if (!districtName) return;
-    
-    const foundDistrict = districts.find(
-      (d) => {
-        if (!d) return false;
-        if (typeof d === 'string') {
-          return d.toLowerCase() === districtName.toLowerCase();
-        }
-        return d.name && d.name.toLowerCase() === districtName.toLowerCase();
-      }
-    );
+
+    const foundDistrict = districts.find((d) => {
+      if (!d) return false;
+      const name = typeof d === 'string' ? d : d.name;
+      return name && name.toLowerCase() === districtName.toLowerCase();
+    });
 
     if (foundDistrict) {
-      const soilTypeStr = typeof foundDistrict === 'string' ? '' : foundDistrict.soilType;
-      const baseColor = getSoilColor(soilTypeStr);
-      const highlightedColor = lightenColor(baseColor, 20);
-      
+      setHoveredDistrict(typeof foundDistrict === 'string' ? { name: foundDistrict } : foundDistrict);
+      setTooltipPos({ x: event.clientX, y: event.clientY });
+
+      // Highlight path hover
+      const soilTypeStr = typeof foundDistrict === 'string' ? '' : (foundDistrict?.soilType || '');
+      const regionStr = typeof foundDistrict === 'string' ? '' : (foundDistrict?.region || '');
+      const baseColor = getDistrictColorByName(districtName, regionStr, soilTypeStr);
+      const highlightedColor = lightenColor(baseColor, 25);
+
       path.style.fill = highlightedColor;
       path.style.stroke = '#ffffff';
       path.style.strokeWidth = '3px';
@@ -220,6 +182,7 @@ function MapPage() {
 
   // MouseOut Handler
   const handleMapMouseOut = (event) => {
+    setHoveredDistrict(null);
     const path = event.target.closest('.district-path');
     if (!path) return;
 
@@ -235,62 +198,151 @@ function MapPage() {
       path.style.strokeWidth = '3px';
     } else {
       path.style.fill = defaultColor;
-      path.style.stroke = '';
-      path.style.strokeWidth = '';
+      path.style.stroke = 'rgba(255,255,255,0.25)';
+      path.style.strokeWidth = '1.5px';
+    }
+  };
+
+  // Zoom handlers
+  const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.25, 2.5));
+  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.25, 0.8));
+  const handleResetZoom = () => {
+    setZoomLevel(1);
+    setActiveRegion('All');
+    setSelectedSoilFilter(null);
+  };
+
+  // Toggle Soil Filter
+  const handleSoilLegendClick = (item) => {
+    if (selectedSoilFilter && selectedSoilFilter.key === item.key) {
+      setSelectedSoilFilter(null);
+    } else {
+      setSelectedSoilFilter(item);
     }
   };
 
   return (
     <div className="map-page-container">
-      {/* Sticky Top Header Navigation */}
-      <header className="map-header">
-        <div className="header-inner">
-          <div className="badge">AGRICULTURAL DIRECTORY</div>
-          <h1 className="title"><span className="text-gradient">Soil Wise</span> Gujarat Map</h1>
-          <p className="subtitle">Interactive agricultural soil directory. Touch or click any district to explore data.</p>
-        </div>
-      </header>
+      {/* Executive Header */}
+      <Header 
+        districts={districts}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={(d) => {
+          setSelectedDistrict(d);
+          setTimeout(() => {
+            cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        }}
+        activeRegion={activeRegion}
+        onSelectRegion={(r) => setActiveRegion(r)}
+        onOpenSoilAdvisory={() => setIsSoilAdvisoryOpen(true)}
+        onOpenIntegrationGuide={() => setIsIntegrationGuideOpen(true)}
+      />
+
+      {/* Floating Hover Tooltip */}
+      <MapTooltip data={hoveredDistrict} position={tooltipPos} />
 
       <div className="map-layout">
         {loading ? (
-          <div className="loading-spinner">Loading Gujarat Map...</div>
+          <div className="loading-spinner glass-card">
+            <div className="spinner-dot"></div>
+            <span>Loading Gujarat Soil Map...</span>
+          </div>
         ) : (
           <div className="map-grid-container">
-            {/* Map Area & Legend */}
+            {/* Map Area & Controls & Soil Legend */}
             <div className="map-and-legend-wrapper">
-              <div 
-                ref={mapContainerRef} 
-                className="map-svg-wrapper glass-card"
-                onClick={handleMapClick}
-                onMouseOver={handleMapMouseOver}
-                onMouseOut={handleMapMouseOut}
-                dangerouslySetInnerHTML={{ __html: svgContent }} 
-              />
+              
+              {/* SVG Map Card */}
+              <div className="map-svg-card glass-card">
+                {/* Floating Map Toolbar */}
+                <div className="map-toolbar">
+                  <button className="tool-btn" onClick={handleZoomIn} title="Zoom In">
+                    <ZoomIn size={18} />
+                  </button>
+                  <button className="tool-btn" onClick={handleZoomOut} title="Zoom Out">
+                    <ZoomOut size={18} />
+                  </button>
+                  <button className="tool-btn" onClick={handleResetZoom} title="Reset Map & Filters">
+                    <RotateCcw size={16} />
+                  </button>
+                  {zoomLevel !== 1 && (
+                    <span className="zoom-badge">{Math.round(zoomLevel * 100)}%</span>
+                  )}
+                </div>
+
+                {/* Map Interactive Hint */}
+                <div className="map-hint-banner">
+                  <Sparkles size={14} className="sparkle-icon" />
+                  <span>Hover to preview soil &bull; Click any district for full analysis</span>
+                </div>
+
+                {/* SVG Container with smooth zoom transform */}
+                <div 
+                  ref={mapContainerRef} 
+                  className="map-svg-wrapper"
+                  style={{ transform: `scale(${zoomLevel})` }}
+                  onClick={handleMapClick}
+                  onMouseMove={handleMapMouseMove}
+                  onMouseOut={handleMapMouseOut}
+                  dangerouslySetInnerHTML={{ __html: svgContent }} 
+                />
+              </div>
               
               {/* Soil Legend Side Box */}
               <div className="soil-legend glass-card">
-                <h3 className="legend-title">Soil Color Index / જમીન પ્રકાર ઇન્ડેક્સ</h3>
-                <div className="legend-items-container">
-                  {legendItems.map((item, idx) => (
-                    <div key={idx} className="legend-item">
-                      <span className="legend-color-dot" style={{ backgroundColor: item.color }}></span>
-                      <div className="legend-labels">
-                        <span className="label-en">{item.labelEn}</span>
-                        <span className="label-gu">{item.labelGu}</span>
-                      </div>
-                    </div>
-                  ))}
+                <div className="legend-head">
+                  <Filter size={15} className="legend-icon" />
+                  <h3 className="legend-title">Soil Type Index</h3>
                 </div>
+                <p className="legend-subtitle">Click a category to highlight on map:</p>
+
+                <div className="legend-items-container">
+                  {LEGEND_ITEMS.map((item, idx) => {
+                    const isSelected = selectedSoilFilter && selectedSoilFilter.key === item.key;
+                    return (
+                      <div 
+                        key={idx} 
+                        className={`legend-item ${isSelected ? 'selected' : ''}`}
+                        onClick={() => handleSoilLegendClick(item)}
+                      >
+                        <span className="legend-color-dot" style={{ backgroundColor: item.color }}></span>
+                        <div className="legend-labels">
+                          <span className="label-en">{item.labelEn}</span>
+                          <span className="label-gu">({item.labelGu})</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {selectedSoilFilter && (
+                  <button className="reset-filter-btn" onClick={() => setSelectedSoilFilter(null)}>
+                    Clear Soil Filter
+                  </button>
+                )}
               </div>
             </div>
             
-            {/* Detail Info Card */}
+            {/* Detail Executive Info Card */}
             <div ref={cardRef} className="card-column">
               <DistrictInfoCard selectedDistrict={selectedDistrict} />
             </div>
           </div>
         )}
       </div>
+
+      {/* Interactive Modals */}
+      <SoilAdvisoryModal 
+        isOpen={isSoilAdvisoryOpen} 
+        onClose={() => setIsSoilAdvisoryOpen(false)}
+        selectedDistrict={selectedDistrict}
+      />
+
+      <IntegrationGuideModal 
+        isOpen={isIntegrationGuideOpen} 
+        onClose={() => setIsIntegrationGuideOpen(false)}
+      />
     </div>
   );
 }

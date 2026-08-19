@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KrishiSeva - Soil Advisory API Integration Test</title>
+  <style>
+    :root {
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      color: var(--primary-dark);
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+
+    .form-group select {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 15px;
+      outline: none;
+      background-color: #fff;
+      transition: all 0.2s;
+    }
+
+    .form-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-submit:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* States */
+    .loading-state, .error-state {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      margin-top: 24px;
+      border-radius: 12px;
+    }
+
+    .loading-state {
+      background-color: #f0fdf4;
+      color: var(--primary-dark);
+      border: 1px solid #bbf7d0;
+    }
+
+    .error-state {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    /* Result Section */
+    .results-wrapper {
+      display: none;
+      margin-top: 32px;
+    }
+
+    .results-title {
+      font-size: 20px;
+      color: #1e293b;
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .card ul {
+      padding-left: 20px;
+    }
+
+    .card ul li {
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #e2e8f0;
+      color: #334155;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>🌱 KrishiSeva Soil Advisory Test</h1>
+      <p>Test dynamic cascading dropdowns & live backend pipeline API</p>
+    </div>
+
+    <form id="advisoryForm">
+      <div class="form-grid">
+        <!-- Region Dropdown -->
+        <div class="form-group">
+          <label for="regionSelect">1. Select Region</label>
+          <select id="regionSelect" required>
+            <option value="">-- Loading Regions --</option>
+          </select>
+        </div>
+
+        <!-- District Dropdown -->
+        <div class="form-group">
+          <label for="districtSelect">2. Select District</label>
+          <select id="districtSelect" disabled required>
+            <option value="">-- Select Region First --</option>
+          </select>
+        </div>
+
+        <!-- Taluka Dropdown -->
+        <div class="form-group">
+          <label for="talukaSelect">3. Select Taluka</label>
+          <select id="talukaSelect" disabled required>
+            <option value="">-- Select District First --</option>
+          </select>
+        </div>
+
+        <!-- Crop Dropdown -->
+        <div class="form-group">
+          <label for="cropSelect">4. Target Crop</label>
+          <select id="cropSelect" required>
+            <option value="Cotton">Cotton (કપાસ)</option>
+            <option value="Groundnut">Groundnut (મગફળી)</option>
+            <option value="Wheat">Wheat (ઘઉં)</option>
+            <option value="Paddy">Paddy (ડાંગર)</option>
+            <option value="Sugarcane">Sugarcane (શેરડી)</option>
+            <option value="Cumin">Cumin (જીરું)</option>
+            <option value="Potato">Potato (બટાટા)</option>
+            <option value="Banana">Banana (કેળા)</option>
+            <option value="Castor">Castor (દિવેલા)</option>
+          </select>
+        </div>
+
+        <!-- Season Dropdown -->
+        <div class="form-group">
+          <label for="seasonSelect">5. Farming Season</label>
+          <select id="seasonSelect" required>
+            <option value="Kharif">Kharif (ચોમાસું)</option>
+            <option value="Rabi">Rabi (શિયાળુ)</option>
+            <option value="Zaid">Zaid / Summer (ઉનાળુ)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        🚀 Get Soil Advisory Pipeline Recommendation
+      </button>
+    </form>
+
+    <!-- Loading State -->
+    <div class="loading-state" id="loadingState">
+      ⏳ Processing Soil Advisory Pipeline recommendation from backend API...
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" id="errorState">
+      ❌ <span id="errorMessage">An error occurred while fetching advisory data.</span>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-wrapper" id="resultsWrapper">
+      <h2 class="results-title">📊 Automated Soil Advisory Output</h2>
+
+      <div class="cards-grid">
+        <!-- Location & Soil Profile Card -->
+        <div class="card">
+          <h3>📍 Location & Soil Profile</h3>
+          <p><strong>Region:</strong> <span id="resRegion">-</span></p>
+          <p><strong>District / Taluka:</strong> <span id="resLoc">-</span></p>
+          <p><strong>Soil Type:</strong> <span id="resSoilType">-</span></p>
+          <p><strong>pH Range:</strong> <span id="resPh">-</span></p>
+          <div style="margin-top: 10px;">
+            <span class="badge badge-green" id="resN">N: -</span>
+            <span class="badge badge-green" id="resP">P: -</span>
+            <span class="badge badge-green" id="resK">K: -</span>
+          </div>
+        </div>
+
+        <!-- Fertilizer Advice Card -->
+        <div class="card">
+          <h3>🧪 Fertilizer Recommendations</h3>
+          <ul id="resFertilizer"></ul>
+        </div>
+
+        <!-- Irrigation Advice Card -->
+        <div class="card">
+          <h3>💧 Irrigation Guidelines</h3>
+          <ul id="resIrrigation"></ul>
+        </div>
+
+        <!-- Crop Management Card -->
+        <div class="card">
+          <h3>🌾 Crop Management</h3>
+          <ul id="resCropManagement"></ul>
+        </div>
+
+        <!-- Pest Risk Card -->
+        <div class="card">
+          <h3>🐛 Pest & Disease Risk</h3>
+          <ul id="resPestRisk"></ul>
+        </div>
+
+        <!-- General Advice Card -->
+        <div class="card">
+          <h3>💡 General Practices</h3>
+          <ul id="resGeneral"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configurable API Base URL supporting local testing and Render deployment
+    const API_BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      ? "http://localhost:5000"
+      : "YOUR_RENDER_BACKEND_URL";
+
+    // DOM Elements
+    const regionSelect = document.getElementById('regionSelect');
+    const districtSelect = document.getElementById('districtSelect');
+    const talukaSelect = document.getElementById('talukaSelect');
+    const form = document.getElementById('advisoryForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingState = document.getElementById('loadingState');
+    const errorState = document.getElementById('errorState');
+    const errorMessage = document.getElementById('errorMessage');
+    const resultsWrapper = document.getElementById('resultsWrapper');
+
+    // 1. Initial Load: Fetch Regions
+    async function loadRegions() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/soil/regions`);
+        const result = await res.json();
+        
+        if (result.success && result.data) {
+          regionSelect.innerHTML = '<option value="">-- Select Region --</option>' +
+            result.data.map(r => `<option value="${r}">${r}</option>`).join('');
+        }
+      } catch (err) {
+        showError("Unable to connect to backend server. Make sure node server is running.");
+      }
+    }
+
+    // 2. Cascade: Region -> Districts
+    regionSelect.addEventListener('change', async () => {
+      const region = regionSelect.value;
+      districtSelect.innerHTML = '<option value="">-- Loading Districts... --</option>';
+      districtSelect.disabled = true;
+      talukaSelect.innerHTML = '<option value="">-- Select District First --</option>';
+      talukaSelect.disabled = true;
+
+      if (!region) return;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/soil/districts/${encodeURIComponent(region)}`);
+        const result = await res.json();
+        
+        if (result.success && result.data) {
+          districtSelect.innerHTML = '<option value="">-- Select District --</option>' +
+            result.data.map(d => `<option value="${d}">${d}</option>`).join('');
+          districtSelect.disabled = false;
+        }
+      } catch (err) {
+        showError("Failed to fetch districts.");
+      }
+    });
+
+    // 3. Cascade: District -> Talukas
+    districtSelect.addEventListener('change', async () => {
+      const district = districtSelect.value;
+      talukaSelect.innerHTML = '<option value="">-- Loading Talukas... --</option>';
+      talukaSelect.disabled = true;
+
+      if (!district) return;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/soil/talukas/${encodeURIComponent(district)}`);
+        const result = await res.json();
+        
+        if (result.success && result.data) {
+          talukaSelect.innerHTML = '<option value="">-- Select Taluka --</option>' +
+            result.data.map(t => `<option value="${t}">${t}</option>`).join('');
+          talukaSelect.disabled = false;
+        }
+      } catch (err) {
+        showError("Failed to fetch talukas.");
+      }
+    });
+
+    // 4. Form Submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        region: regionSelect.value,
+        district: districtSelect.value,
+        taluka: talukaSelect.value,
+        crop: document.getElementById('cropSelect').value,
+        season: document.getElementById('seasonSelect').value
+      };
+
+      // Reset states
+      errorState.style.display = 'none';
+      resultsWrapper.style.display = 'none';
+      loadingState.style.display = 'block';
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/soil/advisory`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+
+        if (res.ok && result.success) {
+          renderAdvisoryResults(result);
+        } else {
+          showError(result.message || "Failed to generate soil advisory.");
+        }
+      } catch (err) {
+        showError("Network error connecting to Soil Advisory API pipeline.");
+      } finally {
+        loadingState.style.display = 'none';
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Render Function
+    function renderAdvisoryResults(data) {
+      document.getElementById('resRegion').innerText = data.location.region;
+      document.getElementById('resLoc').innerText = `${data.location.district} / ${data.location.taluka}`;
+      document.getElementById('resSoilType').innerText = data.soil.soilType;
+      document.getElementById('resPh').innerText = data.soil.phRange;
+      document.getElementById('resN').innerText = `Nitrogen: ${data.soil.nitrogen}`;
+      document.getElementById('resP').innerText = `Phosphorus: ${data.soil.phosphorus}`;
+      document.getElementById('resK').innerText = `Potassium: ${data.soil.potassium}`;
+
+      renderList('resFertilizer', data.advisory.fertilizer);
+      renderList('resIrrigation', data.advisory.irrigation);
+      renderList('resCropManagement', data.advisory.cropManagement);
+      renderList('resPestRisk', data.advisory.pestRisk);
+      renderList('resGeneral', data.advisory.generalRecommendations);
+
+      resultsWrapper.style.display = 'block';
+    }
+
+    function renderList(elementId, items) {
+      const el = document.getElementById(elementId);
+      if (items && items.length > 0) {
+        el.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+      } else {
+        el.innerHTML = '<li>No specific advice available.</li>';
+      }
+    }
+
+    function showError(msg) {
+      errorMessage.innerText = msg;
+      errorState.style.display = 'block';
+    }
+
+    // Initialize on page load
+    loadRegions();
+  </script>
+</body>
+</html>

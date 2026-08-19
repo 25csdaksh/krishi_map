@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { GUJARATI_NAMES, getSoilColor } from '../utils/districtData';
 import { 
   Compass, 
   Layers, 
@@ -11,211 +12,340 @@ import {
   Leaf, 
   Award, 
   Info,
-  ChevronRight
+  Printer,
+  Share2,
+  CheckCircle2,
+  Sliders,
+  ShieldCheck
 } from 'lucide-react';
 import './DistrictInfoCard.css';
 
-// Helper to determine the default soil color based on the soil type
-const getSoilColor = (soilType) => {
-  if (!soilType) return '#4a5568';
-  const type = soilType.toLowerCase();
-  
-  if (type.includes('black') || type.includes('clayey')) {
-    return '#4a3728'; // Dark Brownish Black Soil Color
-  }
-  if (type.includes('alluvial') || type.includes('goradu')) {
-    return '#cca46a'; // Alluvial Golden Sandy Clay Color
-  }
-  if (type.includes('sandy') || type.includes('desert') || type.includes('saline')) {
-    return '#ebd18a'; // Desert Sandy Yellow Color
-  }
-  if (type.includes('red') || type.includes('lateritic') || type.includes('gravelly')) {
-    return '#bd5446'; // Reddish Terracotta Color
-  }
-  if (type.includes('forest')) {
-    return '#2b633a'; // Rich Forest Green Color
-  }
-  return '#10b981'; // Default Agriculture Green
-};
-
-// Check if color is dark to determine if text should be light or dark
+// Check if color is dark to determine text contrast
 const isColorDark = (hex) => {
   return hex === '#4a3728' || hex === '#2b633a' || hex === '#bd5446';
 };
 
+// Helper to extract first numeric value from pH string like "7.2 - 7.8" -> 7.5
+const parsePhValue = (phStr) => {
+  if (!phStr) return 7.0;
+  const matches = phStr.match(/[\d.]+/g);
+  if (!matches) return 7.0;
+  if (matches.length >= 2) {
+    return (parseFloat(matches[0]) + parseFloat(matches[1])) / 2;
+  }
+  return parseFloat(matches[0]) || 7.0;
+};
+
+// Helper for NPK Level percentage bar
+const getNpkPercent = (valStr) => {
+  if (!valStr) return 50;
+  const v = String(valStr).toLowerCase();
+  if (v.includes('very low')) return 15;
+  if (v.includes('low')) return 35;
+  if (v.includes('medium')) return 65;
+  if (v.includes('high')) return 90;
+  return 50;
+};
+
 function DistrictInfoCard({ selectedDistrict }) {
+  const [copied, setCopied] = useState(false);
+
   if (!selectedDistrict) {
     return (
       <div className="card-empty-state glass-card">
         <div className="empty-icon-wrapper">
-          <Info size={40} className="empty-icon" />
+          <Info size={44} className="empty-icon" />
         </div>
-        <p className="empty-text">Click on any district to view its information.</p>
+        <h3 className="empty-title">Select a District on Map</h3>
+        <p className="empty-text">
+          Click any district on the Gujarat map above or search in the top search bar to view soil composition, NPK levels, main crops, and climate parameters.
+        </p>
       </div>
     );
   }
 
-  // Helper to fallback to "Not Available" if value is missing/falsy
+  // Fallback helper
   const getVal = (val) => (val && String(val).trim() ? val : "Not Available");
 
-  // Determine dynamic styling variables for the Soil Type box
+  const nameEn = getVal(selectedDistrict.name);
+  const nameGu = GUJARATI_NAMES[nameEn] || '';
   const soilColor = getSoilColor(selectedDistrict.soilType);
   const darkText = !isColorDark(soilColor);
   const textColor = darkText ? '#102820' : '#eae3c9';
-  const labelColor = darkText ? 'rgba(16, 40, 32, 0.7)' : 'rgba(234, 227, 201, 0.7)';
-  const iconBg = darkText ? 'rgba(16, 40, 32, 0.1)' : 'rgba(255, 255, 255, 0.15)';
+  const labelColor = darkText ? 'rgba(16, 40, 32, 0.75)' : 'rgba(234, 227, 201, 0.75)';
+  const iconBg = darkText ? 'rgba(16, 40, 32, 0.12)' : 'rgba(255, 255, 255, 0.15)';
+
+  // Calculate pH meter position (range 4 to 10 pH)
+  const phVal = parsePhValue(selectedDistrict.soilPh);
+  const phPercent = Math.min(Math.max(((phVal - 4) / 6) * 100, 5), 95);
+
+  // Split main crops into array chips
+  const cropList = selectedDistrict.mainCrops
+    ? selectedDistrict.mainCrops.split(',').map((c) => c.trim())
+    : [];
+
+  // Print function
+  const handlePrint = () => {
+    window.print();
+  };
+
+  // Share function
+  const handleShare = () => {
+    const summaryText = `${selectedDistrict.name} (${nameGu}) District Agricultural Profile:\n- Soil: ${selectedDistrict.soilType}\n- Soil pH: ${selectedDistrict.soilPh}\n- Main Crops: ${selectedDistrict.mainCrops}\n- Recommended Fertilizer: ${selectedDistrict.recommendedFertilizer}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
 
   return (
-    <div className="district-info-card glass-card fade-in">
+    <div className="district-info-card glass-card fade-in" id="district-report">
+      {/* Header */}
       <div className="card-header">
-        <div className="header-badge">District Details</div>
-        <h2 className="district-title">{getVal(selectedDistrict.name)}</h2>
-        <div className="region-badge">
-          <Compass size={14} />
-          <span>{getVal(selectedDistrict.region)}</span>
+        <div className="header-top-meta">
+          <span className="header-badge">
+            <ShieldCheck size={13} /> Verified Soil Profile
+          </span>
+          <div className="header-actions">
+            <button className="action-btn" onClick={handleShare} title="Share Details">
+              {copied ? <CheckCircle2 size={15} className="copied-icon" /> : <Share2 size={15} />}
+              <span>{copied ? 'Copied!' : 'Share'}</span>
+            </button>
+            <button className="action-btn print-btn" onClick={handlePrint} title="Print Report">
+              <Printer size={15} />
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="header-title-block">
+          <h2 className="district-title">
+            {nameEn}
+            {nameGu && <span className="district-title-gu">({nameGu})</span>}
+          </h2>
+          <div className="region-badge">
+            <Compass size={14} />
+            <span>{getVal(selectedDistrict.region)}</span>
+          </div>
         </div>
       </div>
 
-      <div className="card-body-scroll">
-        {/* Soil Section */}
+      <div className="card-body">
+        {/* SECTION 1: Soil Properties & NPK */}
         <div className="card-section">
-          <h3 className="section-title">Soil Properties</h3>
-          <div className="grid-details">
+          <div className="section-header">
+            <h3 className="section-title">
+              <Layers size={17} className="sec-icon" /> Soil Composition & NPK Levels
+            </h3>
+          </div>
+
+          <div className="soil-top-grid">
+            {/* Soil Type Banner */}
             <div 
-              className="detail-item"
-              style={{ backgroundColor: soilColor, color: textColor, border: 'none' }}
+              className="soil-type-card"
+              style={{ backgroundColor: soilColor, color: textColor }}
             >
-              <div 
-                className="detail-icon-box"
-                style={{ backgroundColor: iconBg, color: textColor }}
-              >
-                <Layers size={18} />
+              <div className="soil-icon-box" style={{ backgroundColor: iconBg, color: textColor }}>
+                <Layers size={22} />
               </div>
-              <div className="detail-content">
-                <span className="detail-label" style={{ color: labelColor }}>Soil Type</span>
-                <span className="detail-value" style={{ color: textColor }}>{getVal(selectedDistrict.soilType)}</span>
+              <div className="soil-content">
+                <span className="soil-label" style={{ color: labelColor }}>Soil Type (જમીનનો પ્રકાર)</span>
+                <span className="soil-val" style={{ color: textColor }}>{getVal(selectedDistrict.soilType)}</span>
               </div>
             </div>
 
-            <div className="detail-item">
-              <div className="detail-icon-box green">
-                <Beaker size={18} />
+            {/* pH Meter Card */}
+            <div className="ph-meter-card">
+              <div className="ph-header">
+                <div className="ph-title">
+                  <Beaker size={16} className="ph-icon" />
+                  <span>Soil pH (જમીન pH)</span>
+                </div>
+                <span className="ph-badge">{getVal(selectedDistrict.soilPh)}</span>
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Soil pH</span>
-                <span className="detail-value">{getVal(selectedDistrict.soilPh)}</span>
+              
+              {/* Visual Gauge Scale */}
+              <div className="ph-gauge-wrapper">
+                <div className="ph-gauge-track">
+                  <div 
+                    className="ph-gauge-marker"
+                    style={{ left: `${phPercent}%` }}
+                    title={`pH ~ ${phVal.toFixed(1)}`}
+                  ></div>
+                </div>
+                <div className="ph-gauge-labels">
+                  <span className="ph-lbl acidic">Acidic (&lt;6.5)</span>
+                  <span className="ph-lbl neutral">Neutral (6.5-7.5)</span>
+                  <span className="ph-lbl alkaline">Alkaline (&gt;7.5)</span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* NPK parameters */}
-          <div className="npk-container">
-            <h4 className="npk-title">NPK Levels</h4>
-            <div className="npk-grid">
-              <div className="npk-bar-item">
-                <span className="npk-label">Nitrogen (N)</span>
-                <span className={`npk-value ${String(selectedDistrict.nitrogen).toLowerCase().replace(' ', '-')}`}>
-                  {getVal(selectedDistrict.nitrogen)}
-                </span>
+          {/* NPK Parameters Bar Meter */}
+          <div className="npk-panel">
+            <div className="npk-panel-header">
+              <span className="npk-panel-title">
+                <Sliders size={14} /> NPK Nutrient Balance Gauge
+              </span>
+            </div>
+            <div className="npk-bars-grid">
+              {/* Nitrogen */}
+              <div className="npk-item">
+                <div className="npk-item-info">
+                  <span className="npk-elem">Nitrogen (N)</span>
+                  <span className={`npk-badge ${String(selectedDistrict.nitrogen).toLowerCase().replace(' ', '-')}`}>
+                    {getVal(selectedDistrict.nitrogen)}
+                  </span>
+                </div>
+                <div className="npk-meter-track">
+                  <div 
+                    className={`npk-meter-fill ${String(selectedDistrict.nitrogen).toLowerCase().replace(' ', '-')}`}
+                    style={{ width: `${getNpkPercent(selectedDistrict.nitrogen)}%` }}
+                  ></div>
+                </div>
               </div>
-              <div className="npk-bar-item">
-                <span className="npk-label">Phosphorus (P)</span>
-                <span className={`npk-value ${String(selectedDistrict.phosphorus).toLowerCase().replace(' ', '-')}`}>
-                  {getVal(selectedDistrict.phosphorus)}
-                </span>
+
+              {/* Phosphorus */}
+              <div className="npk-item">
+                <div className="npk-item-info">
+                  <span className="npk-elem">Phosphorus (P)</span>
+                  <span className={`npk-badge ${String(selectedDistrict.phosphorus).toLowerCase().replace(' ', '-')}`}>
+                    {getVal(selectedDistrict.phosphorus)}
+                  </span>
+                </div>
+                <div className="npk-meter-track">
+                  <div 
+                    className={`npk-meter-fill ${String(selectedDistrict.phosphorus).toLowerCase().replace(' ', '-')}`}
+                    style={{ width: `${getNpkPercent(selectedDistrict.phosphorus)}%` }}
+                  ></div>
+                </div>
               </div>
-              <div className="npk-bar-item">
-                <span className="npk-label">Potassium (K)</span>
-                <span className={`npk-value ${String(selectedDistrict.potassium).toLowerCase().replace(' ', '-')}`}>
-                  {getVal(selectedDistrict.potassium)}
-                </span>
+
+              {/* Potassium */}
+              <div className="npk-item">
+                <div className="npk-item-info">
+                  <span className="npk-elem">Potassium (K)</span>
+                  <span className={`npk-badge ${String(selectedDistrict.potassium).toLowerCase().replace(' ', '-')}`}>
+                    {getVal(selectedDistrict.potassium)}
+                  </span>
+                </div>
+                <div className="npk-meter-track">
+                  <div 
+                    className={`npk-meter-fill ${String(selectedDistrict.potassium).toLowerCase().replace(' ', '-')}`}
+                    style={{ width: `${getNpkPercent(selectedDistrict.potassium)}%` }}
+                  ></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Crops & Agriculture */}
+        {/* SECTION 2: Agriculture & Crops */}
         <div className="card-section">
-          <h3 className="section-title">Agriculture</h3>
-          <div className="details-list">
-            <div className="detail-item-horizontal">
-              <div className="detail-icon-box green">
-                <Sprout size={18} />
+          <div className="section-header">
+            <h3 className="section-title">
+              <Sprout size={17} className="sec-icon" /> Agriculture & Farming Recommendations
+            </h3>
+          </div>
+
+          <div className="agri-grid">
+            {/* Crops Tag Cloud */}
+            <div className="agri-card">
+              <div className="agri-card-head">
+                <Sprout size={16} className="head-ic green" />
+                <span>Primary Crops (મુખ્ય પાકો)</span>
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Main Crops</span>
-                <span className="detail-value">{getVal(selectedDistrict.mainCrops)}</span>
+              <div className="crop-chips-cloud">
+                {cropList.length > 0 ? (
+                  cropList.map((crop, i) => (
+                    <span key={i} className="crop-chip">
+                      <Leaf size={12} /> {crop}
+                    </span>
+                  ))
+                ) : (
+                  <span className="crop-chip">{getVal(selectedDistrict.mainCrops)}</span>
+                )}
               </div>
             </div>
 
-            <div className="detail-item-horizontal">
-              <div className="detail-icon-box green">
-                <Waves size={18} />
+            {/* Irrigation */}
+            <div className="agri-card">
+              <div className="agri-card-head">
+                <Waves size={16} className="head-ic blue" />
+                <span>Irrigation Facilities (સિંચાઈ પદ્ધતિ)</span>
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Irrigation</span>
-                <span className="detail-value">{getVal(selectedDistrict.irrigation)}</span>
-              </div>
+              <p className="agri-card-text">{getVal(selectedDistrict.irrigation)}</p>
             </div>
+          </div>
 
-            <div className="detail-item-horizontal">
-              <div className="detail-icon-box green">
-                <Leaf size={18} />
-              </div>
-              <div className="detail-content">
-                <span className="detail-label">Recommended Fertilizer</span>
-                <span className="detail-value">{getVal(selectedDistrict.recommendedFertilizer)}</span>
-              </div>
+          {/* Fertilizer Recommendation Banner */}
+          <div className="fertilizer-banner">
+            <div className="fert-icon-box">
+              <Leaf size={20} />
+            </div>
+            <div className="fert-content">
+              <span className="fert-title">Recommended Fertilizer Regimen (ખાતર ભલામણ)</span>
+              <span className="fert-text">{getVal(selectedDistrict.recommendedFertilizer)}</span>
             </div>
           </div>
         </div>
 
-        {/* Climate */}
+        {/* SECTION 3: Climate & Environment */}
         <div className="card-section">
-          <h3 className="section-title">Climate</h3>
-          <div className="grid-details">
-            <div className="detail-item">
-              <div className="detail-icon-box blue">
-                <CloudRain size={18} />
+          <div className="section-header">
+            <h3 className="section-title">
+              <CloudRain size={17} className="sec-icon" /> Climate & Environmental Factors
+            </h3>
+          </div>
+
+          <div className="climate-grid">
+            {/* Rainfall */}
+            <div className="climate-card">
+              <div className="cl-ic-box blue">
+                <CloudRain size={20} />
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Rainfall</span>
-                <span className="detail-value">{getVal(selectedDistrict.rainfall)}</span>
+              <div className="cl-info">
+                <span className="cl-lbl">Annual Rainfall</span>
+                <span className="cl-val">{getVal(selectedDistrict.rainfall)}</span>
               </div>
             </div>
 
-            <div className="detail-item">
-              <div className="detail-icon-box orange">
-                <Thermometer size={18} />
+            {/* Temperature */}
+            <div className="climate-card">
+              <div className="cl-ic-box orange">
+                <Thermometer size={20} />
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Temperature</span>
-                <span className="detail-value">{getVal(selectedDistrict.temperature)}</span>
+              <div className="cl-info">
+                <span className="cl-lbl">Temperature Range</span>
+                <span className="cl-val">{getVal(selectedDistrict.temperature)}</span>
               </div>
             </div>
 
-            <div className="detail-item">
-              <div className="detail-icon-box sky">
-                <Droplets size={18} />
+            {/* Humidity */}
+            <div className="climate-card">
+              <div className="cl-ic-box sky">
+                <Droplets size={20} />
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Humidity</span>
-                <span className="detail-value">{getVal(selectedDistrict.humidity)}</span>
+              <div className="cl-info">
+                <span className="cl-lbl">Humidity Range</span>
+                <span className="cl-val">{getVal(selectedDistrict.humidity)}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Government Section */}
+        {/* SECTION 4: Government Schemes */}
         {selectedDistrict.governmentScheme && (
-          <div className="card-section scheme-section">
-            <div className="detail-item-horizontal">
-              <div className="detail-icon-box gold">
-                <Award size={18} />
+          <div className="card-section scheme-card-section">
+            <div className="scheme-banner">
+              <div className="scheme-icon-box">
+                <Award size={22} />
               </div>
-              <div className="detail-content">
-                <span className="detail-label">Government Scheme Initiative</span>
-                <span className="detail-value scheme-highlight">{getVal(selectedDistrict.governmentScheme)}</span>
+              <div className="scheme-content">
+                <span className="scheme-label">Key Government Welfare Scheme (સરકારી યોજના)</span>
+                <span className="scheme-val">{getVal(selectedDistrict.governmentScheme)}</span>
               </div>
             </div>
           </div>
